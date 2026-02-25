@@ -2,3 +2,6 @@ service:
   engine:
     token:
       access: xxx
+    api:
+      url: https://api-sandbox.starlingbank.com/api
+      version: v2
