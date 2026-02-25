@@ -16,6 +16,7 @@ import java.util.List;
 @Component
 public class AccountClient {
 
+    public static final String ACCOUNTS = "accounts";
     private final String baseUrl;
     private final String version;
     private final ObjectMapper objectMapper;
@@ -31,7 +32,7 @@ public class AccountClient {
 
     public List<Account> getAccounts() throws IOException, AuthenticationFailedException, BankServiceDownException {
         String url = String.valueOf(UriComponentsBuilder.fromUriString(baseUrl)
-                .pathSegment(version, "accounts")
+                .pathSegment(version, ACCOUNTS)
                 .build());
         String responseBody = this.apiCaller.getResource(url);
         AccountsResponse accountsResponse = objectMapper.readValue(responseBody, AccountsResponse.class);

@@ -16,6 +16,10 @@ import java.util.List;
 @Component
 public class FeedItemsClient {
 
+    public static final String FEED_ACCOUNT = "/feed/account/";
+    public static final String SETTLED_TRANSACTIONS_BETWEEN = "/settled-transactions-between?";
+    public static final String MIN_TRANSACTION_TIMESTAMP = "minTransactionTimestamp=";
+    public static final String MAX_TRANSACTION_TIMESTAMP = "&maxTransactionTimestamp=";
     private final String baseUrl;
     private final String version;
     private final ObjectMapper objectMapper;
@@ -32,9 +36,9 @@ public class FeedItemsClient {
     public List<FeedItem> getFeedItems(String accountUid, String startDate, String endDate) throws IOException, AuthenticationFailedException, BankServiceDownException {
         String url = String.valueOf(UriComponentsBuilder.fromUriString(baseUrl)
                 .pathSegment(version,
-                        "/feed/account/", accountUid,
-                        "/settled-transactions-between?minTransactionTimestamp=", startDate,
-                        "&maxTransactionTimestamp=" + endDate)
+                        FEED_ACCOUNT, accountUid,
+                        SETTLED_TRANSACTIONS_BETWEEN + MIN_TRANSACTION_TIMESTAMP, startDate,
+                        MAX_TRANSACTION_TIMESTAMP + endDate)
                 .build());
         String responseBody = this.apiCaller.getResource(url);
         FeedItemsResponse feedItemsResponse = objectMapper.readValue(responseBody, FeedItemsResponse.class);
