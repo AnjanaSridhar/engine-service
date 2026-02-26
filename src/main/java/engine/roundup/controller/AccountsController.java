@@ -23,7 +23,7 @@ public class AccountsController {
     /**
      * Get all accounts
      */
-    @GetMapping("/")
+    @GetMapping("")
     public AccountsResponse getRoundUpAmount() throws Exception {
         return new AccountsResponse(accountService.getAccounts());
     }
@@ -31,7 +31,7 @@ public class AccountsController {
     /**
      * Get all feed items from today to 1 week in the past
      */
-    @GetMapping("/{accountUid}/feedItems/")
+    @GetMapping("/{accountUid}/feedItems")
     public FeedItemsResponse getFeedItems(@PathVariable("accountUid") String accountUid) throws Exception {
         return new FeedItemsResponse("", feedItemsService.getFeedItems(accountUid, getTodayMinusDays(7), getToday()));
     }

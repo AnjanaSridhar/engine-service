@@ -47,7 +47,7 @@ public class RoundUpController {
     /**
      * Calculate the weekly roundup and transfer it into the provided savings goal.
      */
-    @PostMapping("/{accountUid}/savings-goal/{savingsGoalUid}/execute")
+    @PostMapping("/{accountUid}/savings-goals/{savingsGoalUid}/execute")
     public RoundUpExecutionResponse executeRoundUp(@PathVariable("accountUid") String accountUid,
                                                    @PathVariable("savingsGoalUid") String savingsGoalUid,
                                                    @RequestParam(required = false) String transferUid) throws Exception {
@@ -66,14 +66,5 @@ public class RoundUpController {
         }
 
         return new RoundUpExecutionResponse(savingsGoalUid, currency, totalMinorUnits);
-    }
-
-    /**
-     * View the current state of a savings goal.
-     */
-    @GetMapping("/{accountUid}/savings-goals/")
-    public SavingsGoalV2 getSavingsGoal(@PathVariable("accountUid") String accountUid,
-                                        @RequestParam(required = false) String savingsGoalUid) throws Exception {
-        return savingsGoalService.getSavingsGoal(accountUid, savingsGoalUid);
     }
 }
