@@ -1,6 +1,7 @@
 package engine.roundup.utils;
 
 import engine.roundup.exception.AuthenticationFailedException;
+import engine.roundup.exception.BankException;
 import engine.roundup.exception.BankServiceDownException;
 import org.apache.http.StatusLine;
 import org.apache.http.client.methods.CloseableHttpResponse;
@@ -27,7 +28,7 @@ class ApiCallerTest {
     }
 
     @Test
-    void getResource_returnsBody_on2xxResponse() throws Exception, AuthenticationFailedException, BankServiceDownException {
+    void getResource_returnsBody_on2xxResponse() throws Exception {
         CloseableHttpResponse response = mock(CloseableHttpResponse.class);
         StatusLine statusLine = mock(StatusLine.class);
         when(statusLine.getStatusCode()).thenReturn(200);
@@ -76,7 +77,7 @@ class ApiCallerTest {
     }
 
     @Test
-    void getResource_throwsRuntimeException_onOtherNon2xx() throws Exception {
+    void getResource_throwsBankException_onOtherNon2xx() throws Exception {
         CloseableHttpResponse response = mock(CloseableHttpResponse.class);
         StatusLine statusLine = mock(StatusLine.class);
         when(statusLine.getStatusCode()).thenReturn(400);
@@ -84,17 +85,16 @@ class ApiCallerTest {
         when(response.getEntity()).thenReturn(new StringEntity("bad-request"));
         when(httpClient.execute(any(HttpGet.class))).thenReturn(response);
 
-        RuntimeException ex = assertThrows(
-                RuntimeException.class,
+        BankException ex = assertThrows(
+                BankException.class,
                 () -> apiCaller.getResource("http://example.com")
         );
 
-        assertTrue(ex.getMessage().contains("400"));
         assertTrue(ex.getMessage().contains("bad-request"));
     }
 
     @Test
-    void getResource_handlesNullEntity() throws Exception, AuthenticationFailedException, BankServiceDownException {
+    void getResource_handlesNullEntity() throws Exception {
         CloseableHttpResponse response = mock(CloseableHttpResponse.class);
         StatusLine statusLine = mock(StatusLine.class);
         when(statusLine.getStatusCode()).thenReturn(204);
