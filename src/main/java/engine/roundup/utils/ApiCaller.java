@@ -1,6 +1,7 @@
 package engine.roundup.utils;
 
 import engine.roundup.exception.AuthenticationFailedException;
+import engine.roundup.exception.BankException;
 import engine.roundup.exception.BankServiceDownException;
 import org.apache.http.Header;
 import org.apache.http.HttpResponse;
@@ -28,14 +29,14 @@ public class ApiCaller {
         this.client = closeableHttpClient;
     }
 
-    public String getResource(String url) throws IOException, AuthenticationFailedException, BankServiceDownException {
+    public String getResource(String url) throws IOException, AuthenticationFailedException, BankServiceDownException, BankException {
         HttpGet get = new HttpGet(url);
         get.setHeaders(createBasicAuthHeaders());
         HttpResponse response = this.client.execute(get);
         return checkIfErrorAndReturnResponse(response);
     }
 
-    public String putResource(String url, String body) throws IOException, AuthenticationFailedException, BankServiceDownException {
+    public String putResource(String url, String body) throws IOException, AuthenticationFailedException, BankServiceDownException, BankException {
         HttpPut put = new HttpPut(url);
         StringEntity entity = new StringEntity(body);
         entity.setContentType(APPLICATION_JSON_VALUE);
@@ -45,7 +46,7 @@ public class ApiCaller {
         return checkIfErrorAndReturnResponse(response);
     }
 
-    private String checkIfErrorAndReturnResponse(HttpResponse response) throws IOException, AuthenticationFailedException, BankServiceDownException {
+    private String checkIfErrorAndReturnResponse(HttpResponse response) throws IOException, AuthenticationFailedException, BankServiceDownException, BankException {
         int statusCode = response.getStatusLine().getStatusCode();
         String responseBody = response.getEntity() != null ? EntityUtils.toString(response.getEntity()) : "";
 
@@ -56,6 +57,12 @@ public class ApiCaller {
         if (statusCode >= 500) {
             throw new BankServiceDownException(
                     "Bank returned status " + statusCode + " with body: " + responseBody
+            );
+        }
+
+        if (statusCode == 400) {
+            throw new BankException(
+                    "Bad request: " + responseBody
             );
         }
 

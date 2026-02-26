@@ -2,6 +2,7 @@ package engine.roundup.client;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import engine.roundup.exception.AuthenticationFailedException;
+import engine.roundup.exception.BankException;
 import engine.roundup.exception.BankServiceDownException;
 import engine.roundup.model.FeedItem;
 import engine.roundup.model.FeedItemsResponse;
@@ -35,7 +36,7 @@ public class FeedItemsClient {
         this.version = version;
     }
 
-    public List<FeedItem> getFeedItems(String accountUid, String startDate, String endDate) throws IOException, AuthenticationFailedException, BankServiceDownException {
+    public List<FeedItem> getFeedItems(String accountUid, String startDate, String endDate) throws IOException, AuthenticationFailedException, BankServiceDownException, BankException {
         String url = String.valueOf(UriComponentsBuilder.fromUriString(baseUrl)
                 .pathSegment(version,
                         FEED, ACCOUNT, accountUid,
