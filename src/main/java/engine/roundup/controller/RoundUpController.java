@@ -1,15 +1,17 @@
 package engine.roundup.controller;
 
-import java.util.List;
-
-import engine.roundup.model.*;
+import engine.roundup.model.CurrencyAndAmount;
+import engine.roundup.model.FeedItem;
+import engine.roundup.model.RoundUpAmountResponse;
+import engine.roundup.model.RoundUpExecutionResponse;
 import engine.roundup.service.FeedItemsService;
 import engine.roundup.service.RoundUpService;
 import engine.roundup.service.SavingsGoalService;
 import org.springframework.web.bind.annotation.*;
 
-import static engine.roundup.utils.DateUtil.getToday;
-import static engine.roundup.utils.DateUtil.getTodayMinusDays;
+import java.util.List;
+
+import static engine.roundup.utils.DateUtil.getDefaultDateRange;
 
 @RestController
 @RequestMapping("/round-up/accounts")
@@ -28,13 +30,20 @@ public class RoundUpController {
     }
 
     /**
-     * Get the total roundup amount (in minor units) for the last 7 days of transactions.
+     * Get the total round-up amount (in minor units) for transactions in a date range.
+     * If both from and to are provided, that range is used. otherwise
+     * the last 7 days from today are used.
+     *
+     * @param accountUid account UID
+     * @param from        optional start of range, e.g. 2025-02-19T00:00:00Z
+     * @param to          optional end of range
      */
     @GetMapping("/{accountUid}/amount")
-    public RoundUpAmountResponse getRoundUpAmount(@PathVariable("accountUid") String accountUid) throws Exception {
-        String today = getToday();
-        String aWeekBack = getTodayMinusDays(7);
-        List<FeedItem> transactions = feedItemsService.getFeedItems(accountUid, aWeekBack, today);
+    public RoundUpAmountResponse getRoundUpAmount(@PathVariable("accountUid") String accountUid,
+                                                  @RequestParam(required = false) String from,
+                                                  @RequestParam(required = false) String to) throws Exception {
+        var range = getDefaultDateRange(from, to);
+        List<FeedItem> transactions = feedItemsService.getFeedItems(accountUid, range.start(), range.end());
 
         int totalMinorUnits = roundUpService.calculateWeeklyRoundUp(transactions);
         String currency = transactions.isEmpty()
@@ -45,15 +54,20 @@ public class RoundUpController {
     }
 
     /**
-     * Calculate the weekly roundup and transfer it into the provided savings goal.
+     * Calculate the round-up for transactions in a date range and transfer it into the given savings goal.
+     * If both from and to are provided, that range is used. otherwise the last 7 days are used.
+     *
+     * @param from optional start of range, ignored unless to is also provided
+     * @param to   optional end of range, ignored unless from is also provided
      */
     @PostMapping("/{accountUid}/savings-goals/{savingsGoalUid}/execute")
     public RoundUpExecutionResponse executeRoundUp(@PathVariable("accountUid") String accountUid,
                                                    @PathVariable("savingsGoalUid") String savingsGoalUid,
-                                                   @RequestParam(required = false) String transferUid) throws Exception {
-        String today = getToday();
-        String aWeekBack = getTodayMinusDays(7);
-        List<FeedItem> transactions = feedItemsService.getFeedItems(accountUid, aWeekBack, today);
+                                                   @RequestParam(required = false) String transferUid,
+                                                   @RequestParam(required = false) String from,
+                                                   @RequestParam(required = false) String to) throws Exception {
+        var range = getDefaultDateRange(from, to);
+        List<FeedItem> transactions = feedItemsService.getFeedItems(accountUid, range.start(), range.end());
 
         int totalMinorUnits = roundUpService.calculateWeeklyRoundUp(transactions);
         String currency = transactions.isEmpty()
