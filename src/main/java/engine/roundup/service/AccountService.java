@@ -1,8 +1,6 @@
 package engine.roundup.service;
 
 import engine.roundup.client.AccountClient;
-import engine.roundup.exception.AuthenticationFailedException;
-import engine.roundup.exception.BankServiceDownException;
 import engine.roundup.model.Account;
 import org.springframework.stereotype.Service;
 
@@ -16,7 +14,7 @@ public class AccountService {
         this.accountClient = accountClient;
     }
 
-    public List<Account> getAccounts() throws Exception, AuthenticationFailedException, BankServiceDownException {
+    public List<Account> getAccounts() throws Exception {
         return accountClient.getAccounts();
     }
 }

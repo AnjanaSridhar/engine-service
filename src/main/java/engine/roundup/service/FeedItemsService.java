@@ -1,13 +1,12 @@
 package engine.roundup.service;
 
 import engine.roundup.client.FeedItemsClient;
-import engine.roundup.exception.AuthenticationFailedException;
-import engine.roundup.exception.BankServiceDownException;
 import engine.roundup.model.FeedItem;
+import org.springframework.stereotype.Service;
 
-import java.io.IOException;
 import java.util.List;
 
+@Service
 public class FeedItemsService {
     private final FeedItemsClient feedItemsClient;
 
@@ -15,7 +14,7 @@ public class FeedItemsService {
         this.feedItemsClient = feedItemsClient;
     }
 
-    public List<FeedItem> getFeedItems(String accountUid, String startDate, String endDate) throws AuthenticationFailedException, BankServiceDownException, IOException {
+    public List<FeedItem> getFeedItems(String accountUid, String startDate, String endDate) throws Exception {
         return feedItemsClient.getFeedItems(accountUid, startDate, endDate);
     }
 }
