@@ -4,6 +4,7 @@ package engine.roundup.controller;
 import engine.roundup.model.SavingsGoalRequestV2;
 import engine.roundup.model.SavingsGoalResponse;
 import engine.roundup.model.SavingsGoalV2;
+import engine.roundup.model.SavingsGoalsV2;
 import engine.roundup.service.SavingsGoalService;
 import org.springframework.web.bind.annotation.*;
 
@@ -33,5 +34,13 @@ public class SavingsGoalsController {
     public SavingsGoalV2 getSavingsGoal(@PathVariable("accountUid") String accountUid,
                                         @PathVariable("savingsGoalUid") String savingsGoalUid) throws Exception {
         return savingsGoalService.getSavingsGoal(accountUid, savingsGoalUid);
+    }
+
+    /**
+     * View all savings goal.
+     */
+    @GetMapping("/{accountUid}/savings-goals")
+    public SavingsGoalsV2 getSavingsGoals(@PathVariable("accountUid") String accountUid) throws Exception {
+        return savingsGoalService.getSavingsGoals(accountUid);
     }
 }

@@ -44,6 +44,14 @@ public class SavingsGoalClient {
         return objectMapper.readValue(responseBody, SavingsGoalV2.class);
     }
 
+    public SavingsGoalsV2 getAll(String accountUid) throws Exception {
+        String url = String.valueOf(UriComponentsBuilder.fromUriString(baseUrl)
+                .pathSegment(version, ACCOUNT, accountUid, SAVINGS_GOALS)
+                .build());
+        String responseBody = this.apiCaller.getResource(url);
+        return objectMapper.readValue(responseBody, SavingsGoalsV2.class);
+    }
+
     public SavingsGoalTransferResponseV2 addMoney(String accountUid, String savingsGoalUid, TopUpRequestV2 topUpRequest, String transferUid) throws Exception {
         String url = String.valueOf(UriComponentsBuilder.fromUriString(baseUrl)
                 .pathSegment(version, ACCOUNT, accountUid,
