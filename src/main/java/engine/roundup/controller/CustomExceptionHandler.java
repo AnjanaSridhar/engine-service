@@ -1,6 +1,7 @@
 package engine.roundup.controller;
 
 import engine.roundup.exception.AuthenticationFailedException;
+import engine.roundup.exception.BankException;
 import engine.roundup.exception.BankServiceDownException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,6 +27,11 @@ public class CustomExceptionHandler {
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ResponseEntity<Map<String, Object>> handleBadRequest(Exception ex) {
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, "BAD_REQUEST", ex.getMessage());
+    }
+
+    @ExceptionHandler(BankException.class)
+    public ResponseEntity<Map<String, Object>> handleBankException(Exception ex) {
         return buildErrorResponse(HttpStatus.BAD_REQUEST, "BAD_REQUEST", ex.getMessage());
     }
 
