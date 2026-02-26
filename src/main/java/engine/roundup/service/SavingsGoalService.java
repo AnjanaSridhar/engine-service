@@ -24,7 +24,7 @@ public class SavingsGoalService {
     }
 
     public Optional<String> addMoney(String accountId, String savingsGoalId, CurrencyAndAmount amount, String transferUid) throws Exception {
-        var result = savingsGoalClient.addMoney(accountId, savingsGoalId, new TopUpRequestV2(amount), transferUid.isEmpty() ? UUID.randomUUID().toString() : transferUid);
+        var result = savingsGoalClient.addMoney(accountId, savingsGoalId, new TopUpRequestV2(amount), transferUid == null ? UUID.randomUUID().toString() : transferUid);
         return result.success() ? Optional.ofNullable(result.transferUid()) : Optional.of("");
     }
 
