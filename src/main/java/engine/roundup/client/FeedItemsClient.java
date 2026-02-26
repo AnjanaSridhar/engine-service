@@ -12,14 +12,16 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 @Component
 public class FeedItemsClient {
 
-    public static final String FEED_ACCOUNT = "/feed/account/";
-    public static final String SETTLED_TRANSACTIONS_BETWEEN = "/settled-transactions-between?";
-    public static final String MIN_TRANSACTION_TIMESTAMP = "minTransactionTimestamp=";
-    public static final String MAX_TRANSACTION_TIMESTAMP = "&maxTransactionTimestamp=";
+    public static final String FEED = "feed";
+    public static final String ACCOUNT = "account";
+    public static final String SETTLED_TRANSACTIONS_BETWEEN = "settled-transactions-between";
+    public static final String MIN_TRANSACTION_TIMESTAMP = "minTransactionTimestamp";
+    public static final String MAX_TRANSACTION_TIMESTAMP = "maxTransactionTimestamp";
     private final String baseUrl;
     private final String version;
     private final ObjectMapper objectMapper;
@@ -36,9 +38,10 @@ public class FeedItemsClient {
     public List<FeedItem> getFeedItems(String accountUid, String startDate, String endDate) throws IOException, AuthenticationFailedException, BankServiceDownException {
         String url = String.valueOf(UriComponentsBuilder.fromUriString(baseUrl)
                 .pathSegment(version,
-                        FEED_ACCOUNT, accountUid,
-                        SETTLED_TRANSACTIONS_BETWEEN + MIN_TRANSACTION_TIMESTAMP, startDate,
-                        MAX_TRANSACTION_TIMESTAMP + endDate)
+                        FEED, ACCOUNT, accountUid,
+                        SETTLED_TRANSACTIONS_BETWEEN)
+                .queryParamIfPresent(MIN_TRANSACTION_TIMESTAMP, Optional.ofNullable(startDate))
+                .queryParamIfPresent(MAX_TRANSACTION_TIMESTAMP, Optional.ofNullable(endDate))
                 .build());
         String responseBody = this.apiCaller.getResource(url);
         FeedItemsResponse feedItemsResponse = objectMapper.readValue(responseBody, FeedItemsResponse.class);

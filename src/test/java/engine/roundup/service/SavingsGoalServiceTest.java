@@ -1,18 +1,18 @@
 package engine.roundup.service;
 
 import engine.roundup.client.SavingsGoalClient;
+import engine.roundup.client.SavingsGoalTransferResponseV2;
 import engine.roundup.exception.AuthenticationFailedException;
 import engine.roundup.exception.BankServiceDownException;
-import engine.roundup.model.CreateOrUpdateSavingsGoalResponseV2;
-import engine.roundup.model.CurrencyAndAmount;
-import engine.roundup.model.SavingsGoalRequestV2;
-import engine.roundup.model.SavingsGoalV2;
+import engine.roundup.model.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -33,16 +33,17 @@ class SavingsGoalServiceTest {
                 new CreateOrUpdateSavingsGoalResponseV2("goal-1", true);
 
         when(savingsGoalClient.create(any(SavingsGoalRequestV2.class), any(String.class)))
-                .thenReturn(response.savingsGoalUid());
+                .thenReturn(new CreateOrUpdateSavingsGoalResponseV2(response.savingsGoalUid(), true));
 
-        String result = savingsGoalService.createSavingsGoal(new SavingsGoalRequestV2("Holiday", "GBP"), "acc-1");
+        Optional<String> result = savingsGoalService.createSavingsGoal(new SavingsGoalRequestV2("Holiday", "GBP"), "acc-1");
 
         ArgumentCaptor<SavingsGoalRequestV2> requestCaptor =
                 ArgumentCaptor.forClass(SavingsGoalRequestV2.class);
 
         verify(savingsGoalClient).create(requestCaptor.capture(), any(String.class));
 
-        assertEquals("goal-1", result);
+        assertTrue(result.isPresent());
+        assertEquals("goal-1", result.get());
         assertEquals("Holiday", requestCaptor.getValue().name());
         assertEquals("GBP", requestCaptor.getValue().currency());
     }
@@ -71,12 +72,40 @@ class SavingsGoalServiceTest {
                 "ACTIVE"
         );
 
-        when(savingsGoalClient.getSavingsGoal("acc-1", "goal-1")).thenReturn(goal);
+        when(savingsGoalClient.get("acc-1", "goal-1")).thenReturn(goal);
 
         SavingsGoalV2 result = savingsGoalService.getSavingsGoal("acc-1", "goal-1");
 
         assertEquals("goal-1", result.savingsGoalUid());
         assertEquals("Holiday", result.name());
-        verify(savingsGoalClient).getSavingsGoal("acc-1", "goal-1");
+        verify(savingsGoalClient).get("acc-1", "goal-1");
+    }
+
+    @Test
+    void addMoney_buildsTopUpRequestAndDelegatesToClient() throws Exception, AuthenticationFailedException, BankServiceDownException {
+        CurrencyAndAmount amount = new CurrencyAndAmount("GBP", 158);
+        when(savingsGoalClient.addMoney(any(String.class), any(String.class), any(TopUpRequestV2.class), any(String.class)))
+                .thenReturn(new SavingsGoalTransferResponseV2("transfer-uid", true));
+
+        Optional<String> result = savingsGoalService.addMoney("acc-1", "goal-1", amount, UUID.randomUUID().toString());
+
+        ArgumentCaptor<String> accountCaptor = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> goalCaptor = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<String> transferUidCaptor = ArgumentCaptor.forClass(String.class);
+        ArgumentCaptor<TopUpRequestV2> requestCaptor = ArgumentCaptor.forClass(TopUpRequestV2.class);
+
+        verify(savingsGoalClient).addMoney(
+                accountCaptor.capture(),
+                goalCaptor.capture(),
+                requestCaptor.capture(),
+                transferUidCaptor.capture()
+        );
+
+        assertTrue(result.isPresent());
+        assertEquals("transfer-uid", result.get());
+        assertEquals("acc-1", accountCaptor.getValue());
+        assertEquals("goal-1", goalCaptor.getValue());
+        assertNotNull(transferUidCaptor.getValue());
+        assertEquals(amount, requestCaptor.getValue().amount());
     }
 }
