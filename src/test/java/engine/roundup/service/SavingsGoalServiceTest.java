@@ -1,9 +1,6 @@
 package engine.roundup.service;
 
 import engine.roundup.client.SavingsGoalClient;
-import engine.roundup.client.SavingsGoalTransferResponseV2;
-import engine.roundup.exception.AuthenticationFailedException;
-import engine.roundup.exception.BankServiceDownException;
 import engine.roundup.model.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,28 +25,27 @@ class SavingsGoalServiceTest {
     }
 
     @Test
-    void createSavingsGoal_buildsRequestAndDelegatesToClient() throws Exception, AuthenticationFailedException, BankServiceDownException {
+    void createSavingsGoal_buildsRequestAndDelegatesToClient() throws Exception {
         CreateOrUpdateSavingsGoalResponseV2 response =
                 new CreateOrUpdateSavingsGoalResponseV2("goal-1", true);
 
         when(savingsGoalClient.create(any(SavingsGoalRequestV2.class), any(String.class)))
                 .thenReturn(new CreateOrUpdateSavingsGoalResponseV2(response.savingsGoalUid(), true));
 
-        Optional<String> result = savingsGoalService.createSavingsGoal(new SavingsGoalRequestV2("Holiday", "GBP"), "acc-1");
+        CreateOrUpdateSavingsGoalResponseV2 result = savingsGoalService.createSavingsGoal(new SavingsGoalRequestV2("Holiday", "GBP"), "acc-1");
 
         ArgumentCaptor<SavingsGoalRequestV2> requestCaptor =
                 ArgumentCaptor.forClass(SavingsGoalRequestV2.class);
 
         verify(savingsGoalClient).create(requestCaptor.capture(), any(String.class));
 
-        assertTrue(result.isPresent());
-        assertEquals("goal-1", result.get());
+        assertEquals("goal-1", result.savingsGoalUid());
         assertEquals("Holiday", requestCaptor.getValue().name());
         assertEquals("GBP", requestCaptor.getValue().currency());
     }
 
     @Test
-    void createSavingsGoal_propagatesExceptionsFromClient() throws Exception, AuthenticationFailedException, BankServiceDownException {
+    void createSavingsGoal_propagatesExceptionsFromClient() throws Exception {
         when(savingsGoalClient.create(any(SavingsGoalRequestV2.class), any(String.class)))
                 .thenThrow(new RuntimeException("client-error"));
 
@@ -62,7 +58,7 @@ class SavingsGoalServiceTest {
     }
 
     @Test
-    void getSavingsGoal_delegatesToClient() throws Exception, AuthenticationFailedException, BankServiceDownException {
+    void getSavingsGoal_delegatesToClient() throws Exception {
         SavingsGoalV2 goal = new SavingsGoalV2(
                 "goal-1",
                 "Holiday",
@@ -82,7 +78,7 @@ class SavingsGoalServiceTest {
     }
 
     @Test
-    void addMoney_buildsTopUpRequestAndDelegatesToClient() throws Exception, AuthenticationFailedException, BankServiceDownException {
+    void addMoney_buildsTopUpRequestAndDelegatesToClient() throws Exception {
         CurrencyAndAmount amount = new CurrencyAndAmount("GBP", 158);
         when(savingsGoalClient.addMoney(any(String.class), any(String.class), any(TopUpRequestV2.class), any(String.class)))
                 .thenReturn(new SavingsGoalTransferResponseV2("transfer-uid", true));
