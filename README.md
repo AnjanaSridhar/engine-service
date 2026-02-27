@@ -20,7 +20,7 @@
 
 Currently, only transactions with direction `OUT` are considered. Incoming transactions are ignored.
 
-## Steps to run
+# Steps to run
 
 ## Prerequisites
 
